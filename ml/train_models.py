@@ -8,7 +8,6 @@ Run:  python ml/train_models.py
 Outputs joblib artifacts into backend/app/ml/artifacts/, which risk_engine.py
 loads automatically at API startup. Safe to re-run any time to retrain.
 """
-import os
 from pathlib import Path
 
 import numpy as np
@@ -22,7 +21,7 @@ import joblib
 import sys
 
 # Import the wrapper class from the backend so the pickled artifact's class
-# path resolves to backend.app.ml.risk_engine.LabeledXGB at load time.
+# path resolves to app.ml.risk_engine.LabeledXGB at load time.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
 from app.ml.risk_engine import LabeledXGB  # noqa: E402
 
@@ -80,7 +79,6 @@ def train_xgboost(df: pd.DataFrame):
     )
     # XGBoost needs numeric labels internally but we keep string classes via a wrapper-friendly approach:
     label_map = {"low": 0, "medium": 1, "high": 2}
-    inv_label_map = {v: k for k, v in label_map.items()}
     y_train_num = y_train.map(label_map)
     y_test_num = y_test.map(label_map)
 
