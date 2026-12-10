@@ -8,6 +8,7 @@ Run:  python ml/train_models.py
 Outputs joblib artifacts into backend/app/ml/artifacts/, which risk_engine.py
 loads automatically at API startup. Safe to re-run any time to retrain.
 """
+import importlib
 from pathlib import Path
 
 import numpy as np
@@ -23,7 +24,8 @@ import sys
 # Import the wrapper class from the backend so the pickled artifact's class
 # path resolves to app.ml.risk_engine.LabeledXGB at load time.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
-from app.ml.risk_engine import LabeledXGB  # noqa: E402
+risk_engine = importlib.import_module("app.ml.risk_engine")
+LabeledXGB = getattr(risk_engine, "LabeledXGB")
 
 FEATURE_ORDER = [
     "medicine_adherence_percent",
